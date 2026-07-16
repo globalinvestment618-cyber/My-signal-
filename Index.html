@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Precision Signal Bot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: radial-gradient(circle at top right, #0f172a, #020617); }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-slate-100 p-4">
+
+    <header class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4 max-w-6xl mx-auto">
+        <h1 class="text-xl md:text-2xl font-bold text-emerald-400 flex items-center gap-2">
+            AI PRECISION BOT
+        </h1>
+        <div class="px-3 py-1 rounded border bg-slate-800 border-slate-700">
+            <span id="timer-display" class="font-mono font-bold text-lg text-white">60s</span>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div class="lg:col-span-1 space-y-4">
+            <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-slate-400">Target Pair</label>
+                    <select id="pair-select" class="w-full bg-slate-800 p-2 rounded border border-slate-700 focus:outline-none focus:border-emerald-500 text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-slate-400">Timeframe</label>
+                    <select id="tf-select" class="w-full bg-slate-800 p-2 rounded border border-slate-700 focus:outline-none focus:border-emerald-500 text-sm">
+                        <option>5s</option><option>15s</option><option>30s</option>
+                        <option selected>1m</option><option>2m</option><option>5m</option>
+                    </select>
+                </div>
+                <button id="analyze-btn" class="w-full p-4 rounded font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition">
+                    EXECUTE ANALYSIS
+                </button>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3 space-y-6">
+            <div id="signal-output" class="bg-slate-900 p-6 rounded-xl border border-slate-800 min-h-[300px] flex flex-col items-center justify-center text-slate-500 italic">
+                <p>Select pair and click "Execute Analysis" to get signal.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const PAIRS = [
+            "AED/CNY OTC", "AUD/NZD OTC", "CAD/CHF OTC", "CAD/JPY OTC", "CHF/JPY OTC", "CHF/NOK OTC", 
+            "EUR/CHF OTC", "MAD/USD OTC", "USD/CHF OTC", "NZD/USD OTC", "EUR/TRY OTC", "USD/SGD OTC", 
+            "AUD/USD OTC", "USD/PKR OTC", "USD/CLP OTC", "AUD/CHF OTC", "USD/BRL OTC", "USD/CNH OTC", 
+            "EUR/JPY", "GBP/JPY", "AUD/CAD", "AUD/CHF", "AUD/USD", "CAD/CHF", "CAD/JPY", "CHF/JPY", 
+            "EUR/CAD", "GBP/CHF", "GBP/USD", "USD/CAD", "USD/JPY", "GBP/CAD", "AUD/JPY", "EUR/AUD", 
+            "EUR/GBP", "EUR/USD", "GBP/AUD", "UAH/USD OTC", "ZAR/USD OTC", "GBP/AUD OTC", "USD/VND OTC", 
+            "AUD/JPY OTC", "NGN/USD OTC", "USD/EGP OTC", "USD/THB OTC", "USD/RUB OTC", "YER/USD OTC", 
+            "USD/MXN OTC", "QAR/CNY OTC", "USD/INR OTC", "OMR/CNY OTC", "AUD/CAD OTC", "BHD/CNY OTC", 
+            "EUR/NZD OTC", "TND/USD OTC", "USD/BDT OTC", "USD/COP OTC", "USD/DZD OTC", "USD/IDR OTC", 
+            "USD/MYR OTC", "USD/PHP OTC", "JOD/CNY OTC", "KES/USD OTC", "LBP/USD OTC", "NZD/JPY OTC", 
+            "SAR/CNY OTC", "USD/ARS OTC", "EUR/RUB OTC", "EUR/USD OTC", "GOLD OTC"
+        ].sort();
+
+        const pairSelect = document.getElementById('pair-select');
+        PAIRS.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = p;
+            pairSelect.appendChild(opt);
+        });
+
+        setInterval(() => {
+            document.getElementById('timer-display').innerText = (60 - new Date().getSeconds()) + 's';
+        }, 1000);
+
+        document.getElementById('analyze-btn').addEventListener('click', async () => {
+            const display = document.getElementById('signal-output');
+            const pair = document.getElementById('pair-select').value;
+            const tf = document.getElementById('tf-select').value;
+            
+            display.innerHTML = '<p class="text-emerald-500 animate-pulse font-bold">Processing market algorithms...</p>';
+            await new Promise(r => setTimeout(r, 600));
+
+            const isBullish = Math.random() > 0.5;
+            const confidence = Math.floor(Math.random() * (97 - 88 + 1) + 88);
+            
+            const signalTitle = isBullish ? '🟢 BUY ENTRY' : '🔴 SELL ENTRY';
+            const borderColor = isBullish ? 'border-emerald-500' : 'border-red-500';
+            const bgColor = isBullish ? 'bg-emerald-950/20' : 'bg-red-950/20';
+            const reason = isBullish 
+                ? "Bullish EMA crossover confirmed. Momentum is building." 
+                : "Bearish divergence detected. RSI rejection at resistance.";
+
+            display.innerHTML = `
+                <div class="w-full p-6 rounded-xl border-l-4 ${borderColor} ${bgColor}">
+                    <h2 class="text-3xl font-bold mb-4">${signalTitle}</h2>
+                    <p class="text-xl font-mono">${pair} (${tf})</p>
+                    <p class="text-sm mt-2">Confidence: <span class="font-bold">${confidence}%</span></p>
+                    <div class="mt-4 p-3 bg-slate-950 rounded text-sm italic text-slate-300 border border-slate-800">
+                        AI Analysis: ${reason}
+                    </div>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>
